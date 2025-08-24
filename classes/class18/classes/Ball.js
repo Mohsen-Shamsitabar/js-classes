@@ -1,3 +1,4 @@
+import intersect from "../utility/intersect.js";
 import Bounds from "./Bounds.js";
 
 class BallProps {
@@ -25,6 +26,9 @@ class BallProps {
 
 class Ball {
   #BALL_SPEED = 5;
+  /**
+   * @type {[number,number]}
+   */
   #velocity = [0, 0];
 
   x = 0;
@@ -100,33 +104,45 @@ class Ball {
 
   /**
    * @param {Bounds} bounds
-   * @param {boolean} isScreen
    */
-  handleCollision(bounds, isScreen) {
+  handleScreenCollision(bounds) {
     const [xVelocity, yVelocity] = this.#velocity;
     const currentBounds = this.bounds;
 
-    if (isScreen) {
-      if (
-        currentBounds.right >= bounds.right ||
-        currentBounds.left <= bounds.left
-      ) {
-        this.#velocity = [-xVelocity, yVelocity];
-      }
+    if (
+      currentBounds.right >= bounds.right ||
+      currentBounds.left <= bounds.left
+    ) {
+      this.#velocity = [-xVelocity, yVelocity];
+    }
 
-      if (
-        currentBounds.bottom >= bounds.bottom ||
-        currentBounds.top <= bounds.top
-      ) {
-        this.#velocity = [xVelocity, -yVelocity];
-      }
-    } else {
-      //Objects
+    if (
+      currentBounds.bottom >= bounds.bottom ||
+      currentBounds.top <= bounds.top
+    ) {
+      this.#velocity = [xVelocity, -yVelocity];
     }
   }
 
+  /**
+   *
+   * @param {[number, number]} newVelocity
+   */
+  setVelocity(newVelocity) {
+    this.#velocity[0] = newVelocity[0];
+    this.#velocity[1] = newVelocity[1];
+  }
+
+  handlePlayerCollision() {
+    const [xVelocity, yVelocity] = this.#velocity;
+
+    this.#velocity = [xVelocity, -yVelocity];
+  }
+
   update() {
-    this.handleCollision(this.canvasContainerBounds, true);
+    this.handleScreenCollision(this.canvasContainerBounds);
+
+    intersect(this, this);
 
     const [xVelocity, yVelocity] = this.#velocity;
 
