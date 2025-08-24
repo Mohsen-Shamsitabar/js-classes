@@ -1,6 +1,7 @@
 import Ball from "./classes/Ball.js";
 import Brick from "./classes/Brick.js";
 import Player from "./classes/Player.js";
+import intersect from "./utility/intersect.js";
 
 (() => {
   /**
@@ -37,6 +38,7 @@ import Player from "./classes/Player.js";
     height: playerheight,
     ctx,
     canvasContainerBounds,
+    color: "red",
   });
 
   const ball = new Ball({
@@ -53,15 +55,19 @@ import Player from "./classes/Player.js";
     width: 100,
     height: 100,
     ctx,
+    color: "orange",
   });
 
   const mainLoop = timestamp => {
     // console.log(timestamp);
 
-    ctx.reset();
+    const isBallCollidingWithPlayer = intersect(ball, player);
 
-    const playerBounds = player.bounds;
-    ball.handleCollision(playerBounds, false);
+    if (isBallCollidingWithPlayer) {
+      ball.handlePlayerCollision();
+    }
+
+    ctx.reset();
 
     ball.update();
     player.draw();

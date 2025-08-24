@@ -1,54 +1,20 @@
 import clamp from "../utility/clamp.js";
-import Bounds from "./Bounds.js";
+import { Rect, RectProps } from "./Rect.js";
 
-class PlayerProps {
-  /**
-   * @type {number}
-   */
-  x;
-  /**
-   * @type {number}
-   */
-  y;
-  /**
-   * @type {number}
-   */
-  width;
-  /**
-   * @type {number}
-   */
-  height;
-  /**
-   * @type {CanvasRenderingContext2D}
-   */
-  ctx;
+class PlayerProps extends RectProps {
   /**
    * @type {DOMRect}
    */
   canvasContainerBounds;
 }
 
-class Player {
+class Player extends Rect {
   #PLAYER_SPEED = 30;
-  x = 0;
-  y = 0;
-  width = 0;
-  height = 0;
-
-  /**
-   * @type {CanvasRenderingContext2D}
-   */
-  ctx;
 
   /**
    * @type {DOMRect}
    */
   canvasContainerBounds;
-
-  /**
-   * @type {Bounds}
-   */
-  bounds;
 
   //=== == == == ===//
 
@@ -56,36 +22,13 @@ class Player {
    * @param {PlayerProps} options
    */
   constructor(options) {
-    const { x, y, width, height, ctx, canvasContainerBounds } = options;
+    const { canvasContainerBounds, ...rectProps } = options;
 
-    this.x = x;
-    this.y = y;
-    this.width = width;
-    this.height = height;
-    this.ctx = ctx;
+    super(rectProps);
+
     this.canvasContainerBounds = canvasContainerBounds;
 
-    this.#updateBounds();
-
     this.#initControls();
-  }
-
-  draw() {
-    this.ctx.fillRect(this.x, this.y, this.width, this.height);
-  }
-
-  #updateBounds() {
-    /**
-     * @type {Bounds}
-     */
-    const bounds = {
-      bottom: this.y + this.height,
-      left: this.x,
-      right: this.x + this.width,
-      top: this.y,
-    };
-
-    this.bounds = bounds;
   }
 
   #initControls() {
@@ -127,7 +70,7 @@ class Player {
       this.x - this.#PLAYER_SPEED,
     );
 
-    this.#updateBounds();
+    super.updateBounds();
   }
 
   #moveRight() {
@@ -137,7 +80,7 @@ class Player {
       this.x + this.#PLAYER_SPEED,
     );
 
-    this.#updateBounds();
+    super.updateBounds();
   }
 }
 
